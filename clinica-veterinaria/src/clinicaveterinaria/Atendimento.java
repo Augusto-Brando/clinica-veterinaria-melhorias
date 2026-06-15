@@ -9,22 +9,25 @@ import java.util.Observable;
  * - Augusto Brando Almeida
  * - Eduardo de Oliveira Ferreira Filho
  */
-
 public class Atendimento extends Observable {
     private Tutor tutor;
     private Animal animal;
     private IServicoCobranca servico;
     private AtendimentoEstado estado;
+    private HistoricoAtendimento historico = new HistoricoAtendimento();
 
     public Atendimento(Tutor tutor, Animal animal, IServicoCobranca servico) {
         this.tutor = tutor;
         this.animal = animal;
         this.servico = servico;
         this.estado = EstadoAgendado.getInstance();
+        this.historico.salvar(this.estado);
     }
 
     public void setEstado(AtendimentoEstado estado) {
         this.estado = estado;
+        // guarda no historico toda vez que muda
+        this.historico.salvar(this.estado);
         // sempre que muda o estado, avisa os interessados
         setChanged();
         notifyObservers();
@@ -52,6 +55,15 @@ public class Atendimento extends Observable {
 
     public boolean cancelar() {
         return estado.cancelar(this);
+    }
+
+    // restaura uma situacao anterior do atendimento
+    public void restaurarSituacao(int indice) {
+        this.estado = this.historico.restaurar(indice);
+    }
+
+    public HistoricoAtendimento getHistorico() {
+        return historico;
     }
 
     public Tutor getTutor() {

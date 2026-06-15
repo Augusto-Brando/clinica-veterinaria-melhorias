@@ -150,6 +150,76 @@ public class TesteAtendimento {
         assertEquals(162.0f, at.getValorFinal());
     }
 
+    // ===== Testes do Memento (historico de situacoes) =====
+
+    @Test
+    public void testHistoricoGuardaSituacoes() {
+        Atendimento at = new Atendimento(
+                new Tutor("Joao", "999999999"),
+                new Animal("Rex", "Cachorro", false),
+                new ServicoBase("Consulta", 100.0f));
+        at.iniciar();
+        at.finalizar();
+        // agendado + emAtendimento + finalizado = 3
+        assertEquals(3, at.getHistorico().getHistorico().size());
+    }
+
+    @Test
+    public void testRestaurarSituacaoAnterior() {
+        Atendimento at = new Atendimento(
+                new Tutor("Maria", "888888888"),
+                new Animal("Mia", "Gato", true),
+                new ServicoBase("Consulta", 100.0f));
+        at.iniciar();
+        at.finalizar();
+        // volta pra situacao inicial (agendado)
+        at.restaurarSituacao(0);
+        assertEquals("Agendado", at.getNomeEstado());
+    }
+
+    @Test
+    public void testRestaurarIndiceInvalido() {
+        Atendimento at = new Atendimento(
+                new Tutor("Carlos", "777777777"),
+                new Animal("Bob", "Cachorro", false),
+                new ServicoBase("Consulta", 100.0f));
+        assertThrows(IllegalArgumentException.class, () -> {
+            at.restaurarSituacao(10);
+        });
+    }
+
+    // ===== Testes do Builder =====
+
+    @Test
+    public void testBuilderCriaAtendimento() {
+        Atendimento at = new AtendimentoBuilder()
+                .comTutor(new Tutor("Ana", "666666666"))
+                .comAnimal(new Animal("Luna", "Gato", true))
+                .comServico(new ServicoBase("Consulta", 100.0f))
+                .build();
+        assertEquals("Agendado", at.getNomeEstado());
+    }
+
+    @Test
+    public void testBuilderSemTutor() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new AtendimentoBuilder()
+                    .comAnimal(new Animal("Thor", "Cachorro", false))
+                    .comServico(new ServicoBase("Consulta", 100.0f))
+                    .build();
+        });
+    }
+
+    @Test
+    public void testBuilderSemAnimal() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new AtendimentoBuilder()
+                    .comTutor(new Tutor("Pedro", "555555555"))
+                    .comServico(new ServicoBase("Consulta", 100.0f))
+                    .build();
+        });
+    }
+
     @Test
     public void testDescricaoComMultiplasRegras() {
         IServicoCobranca servico = new BanhoPosConsulta(
@@ -160,3 +230,4 @@ public class TesteAtendimento {
         assertTrue(servico.getDescricao().contains("banho"));
     }
 }
+
